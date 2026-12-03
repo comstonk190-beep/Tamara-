@@ -123,6 +123,36 @@ footer{text-align:center;color:var(--dim);font-size:13px;font-weight:300;margin-
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
 @media (max-width:360px){.grid{gap:8px}}
 @media (prefers-reduced-motion:reduce){.door.today,.beat{animation:none}.sheet{animation:none}}
+
+.door.xm{background:linear-gradient(160deg,rgba(220,60,80,.25),rgba(40,140,90,.12))}
+.door.xm .n{background:linear-gradient(100deg,#ffd27a,#ff7a7a 50%,#7ee0a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.coupon .ic{font-size:34px;line-height:1;margin:0 0 8px}
+.coupon.t1{background:linear-gradient(135deg,#ffe9f1,#ffd9e7)}
+.coupon.t2{background:linear-gradient(135deg,#fff4dc,#ffe7ef)}
+.coupon.t3{background:linear-gradient(135deg,#e8eeff,#ffe9f4)}
+.sheet .coupon+.small{margin-top:4px}
+.wheel{position:relative;width:280px;height:280px;margin:8px auto 16px;filter:drop-shadow(0 10px 30px rgba(255,122,168,.25))}
+.wheel .pin{position:absolute;top:-14px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:26px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 16px}
+.box{aspect-ratio:.8;border-radius:16px;border:1px solid rgba(255,179,203,.3);background:linear-gradient(160deg,rgba(255,122,168,.18),rgba(255,255,255,.03));color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .3s ease,opacity .3s ease}
+.box .bi{font-size:40px;line-height:1}
+.box .bl{font-size:12px;color:var(--dim)}
+.box:not(:disabled):active{transform:scale(.94)}
+.box.pick{transform:scale(1.06);border-color:var(--gold);box-shadow:0 0 30px rgba(246,201,107,.35)}
+.box.dim{opacity:.45}
+.box:focus-visible{outline:2px solid var(--gold)}
+.gift{position:relative;width:150px;height:150px;margin:44px auto 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:wig 2.2s ease-in-out infinite}
+.gift:focus-visible{outline:2px solid var(--gold);outline-offset:8px;border-radius:12px}
+.gift .boxb{position:absolute;left:10px;right:10px;bottom:0;height:96px;border-radius:8px;background:linear-gradient(160deg,#e2405a,#a3163a);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.gift .lid{position:absolute;left:0;right:0;top:30px;height:30px;border-radius:8px;z-index:2;background:linear-gradient(160deg,#f05470,#b81d43);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.gift .rib{position:absolute;left:50%;top:22px;bottom:0;width:20px;margin-left:-10px;z-index:3;background:linear-gradient(90deg,#f6c96b,#ffe3a1,#f6c96b);transition:transform .7s ease,opacity .4s ease}
+.gift .rib::before,.gift .rib::after{content:"";position:absolute;top:-20px;width:34px;height:26px;border:6px solid #f6c96b;border-radius:50% 50% 0 50%}
+.gift .rib::before{right:8px;transform:rotate(-20deg)}.gift .rib::after{left:8px;border-radius:50% 50% 50% 0;transform:rotate(20deg)}
+.gift.open{animation:none}
+.gift.open .lid{transform:translate(34px,-30px) rotate(24deg)}
+.gift.open .rib{opacity:0;transform:translateY(-40px)}
+@keyframes wig{0%,85%,100%{transform:rotate(0)}89%{transform:rotate(-4deg)}93%{transform:rotate(4deg)}97%{transform:rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.gift{animation:none}}
 </style>
 </head>
 <body>
@@ -131,14 +161,14 @@ footer{text-align:center;color:var(--dim);font-size:13px;font-weight:300;margin-
   <header>
     <p class="kick">Calendario de adviento</p>
     <h1><span class="script grad">Para Tamara</span></h1>
-    <p class="sub">Una sorpresa cada día, desde hoy hasta el 18 de diciembre, el día en que por fin nos vemos.</p>
+    <p class="sub">Un regalito cada día hasta Navidad: vales, juegos y sorpresas. El 18 por fin nos vemos, y el 25… ya verás.</p>
   </header>
   <div class="status">
     <span class="pill" id="pLeft"></span>
     <span class="pill" id="pOpen"></span>
   </div>
   <div class="grid" id="grid"></div>
-  <footer>Abre una puertita cada día ♥︎<br><span style="opacity:.7">Con amor, Alex</span></footer>
+  <footer>Abre una puertita cada día, hasta Navidad ♥︎<br><span style="opacity:.7">Con amor, Alex</span></footer>
 </div>
 
 <div class="modal" id="modal" aria-hidden="true">
@@ -154,54 +184,59 @@ footer{text-align:center;color:var(--dim);font-size:13px;font-weight:300;margin-
 const HEART = ["  .:@@@:.   .:@@@:.  "," :@@@@@@@: :@@@@@@@: ",":@@@@@@@@@:@@@@@@@@@:",":@@@@@@@@@@@@@@@@@@@:"," '@@@@@@@@@@@@@@@@@' ","   '@@@@@@@@@@@@@'   ","     '@@@@@@@@@'     ","       '@@@@@'       ","         '@'         "].join("\n");
 const FLOWER = ["    .-.    ","  (  @  )  ","   '-|-'   ","  \\  |  /  ","   \\ | /   ","    \\|/    ","   ~~~~~   "].join("\n");
 const CATS = [" /\\_/\\    /\\_/\\ ","( o.o )  ( ^.^ )"," > ♥ <    > ♥ < "].join("\n");
-const ORN = ['✿','♡','✦','❀','☾','✿','♡','✦','❀','☾','✿','♡','✦','❀','☾','♥︎'];
+const ORN = ['✿','♡','✦','❀','☾','✿','♡','✦','❀','☾','✿','♡','✦','❀','☾','♥︎','✿','♡','✦','❀','☾','✦','★'];
 
-// ---- the 16 surprises (3 → 18 Dec) ----
+// ---- the 23 surprises (3 → 25 Dec) ----
+const C = (icon, what, cond, tone) => ({ type:'coupon', icon, what, cond, tone });
 const DAYS = [
  {t:'Empezamos', type:'msg', art:FLOWER, artColor:'var(--rose)', html:`
-   <p class="q">Hoy empieza la cuenta regresiva. Durante 16 días vas a encontrar aquí una sorpresa nueva, <em>hasta el día en que por fin pueda abrazarte.</em></p>
-   <p class="small">Prométeme que vas a abrir solo una por día. Las cosas bonitas se disfrutan despacio.</p>`},
- {t:'Una razón', type:'msg', html:`
-   <p class="q">Te amo por muchas cosas, pero hoy te digo una: me encanta que contigo puedo ser yo mismo, <em>sin miedo y sin fingir nada.</em></p>
-   <p class="small">Mañana te toca otra cosa. Pero esta razón vale para todos los días.</p>`},
- {t:'Vale por…', type:'coupon', what:'Un abrazo de 10 minutos sin soltarte', cond:'Canjeable el 18 de diciembre. No tiene fecha de vencimiento.'},
+   <p class="q">Hoy empieza la cuenta regresiva hasta Navidad. Cada día vas a encontrar aquí un regalito: vales, juegos y sorpresas <em>que te voy a cumplir de verdad.</em></p>
+   <div class="coupon t1"><p class="ic">☀️</p><p class="vp">VALE POR</p><p class="what">Un mensaje de buenos días todos los días hasta Navidad</p><div class="line"></div><p class="cond">Empieza mañana. Si se me olvida uno, me debes cobrar doble.</p><div class="sig">Alex</div></div>
+   <p class="small">Regla: una puertita por día. Las cosas bonitas se disfrutan despacio.</p>`},
+ {t:'Ruleta de premios', type:'wheel', key:'w1', prizes:[
+   ['🍦','Un helado del sabor que quieras'],['🎬','Una película que tú elijas'],['🍫','Tus dulces favoritos'],
+   ['🎶','Una canción dedicada'],['🤗','Un abrazo de oso'],['☕','Un café juntos']]},
+ {t:'Vale por…', ...C('🍝','Una cena juntos, tú eliges el lugar','Yo invito. Tú solo te pones bonita (aunque ya lo eres).','t2')},
  {t:'¿Cuánto sabes de nosotros?', type:'quiz', qs:[
    {q:'¿Cómo empezó todo?', a:['Por un comentario', 'En una fiesta', 'En la universidad'], c:0},
    {q:'¿Quién siguió a quién por error?', a:['Alex a Tamara', 'Tamara a Alex', 'Los dos al mismo tiempo'], c:1},
    {q:'¿Qué día nos conocimos?', a:['18 de diciembre de 2025', '18 de noviembre de 2025', '11 de noviembre de 2025'], c:1},
    {q:'Si Alex dice algo bonito, Tamara responde…', a:['«Es mentiraaaa»', '«Ay, gracias»', '«Ya lo sabía»'], c:0}],
-   end:`<p class="q">Te sabes nuestra historia de memoria. <em>Y yo me sé de memoria tu risa.</em></p>`},
- {t:'Un poema', type:'msg', html:`
-   <p class="q">Me seguiste sin querer,<br>yo te seguí queriendo;<br>desde entonces cada día<br><em>te sigo, te sigo y te sigo.</em></p>
-   <p class="q">Y aunque nos separe una pantalla,<br>tu risa llega igual,<br>tus ojos me encuentran igual,<br><em>y yo te quiero igual… o más.</em></p>
-   <p class="small">Lo escribí pensando en ti. Sé que no soy poeta, pero esto es en serio.</p>`},
- {t:'Rasca y gana', type:'scratch', prize:'Te amo', prize2:'(premio mayor, como siempre)', after:`<p class="small">Rasca con el dedo para ver tu premio.</p>`},
- {t:'Vale por…', type:'coupon', what:'Una cita donde tú eliges todo', cond:'El lugar, la comida y el plan. Yo solo llego puntual y feliz.'},
- {t:'Cosas que quiero hacer contigo', type:'list', items:['Escuchar tu risa en persona, sin pantalla de por medio','Verte a los ojos el tiempo que quiera','Caminar contigo de la mano','Tomarnos nuestra primera foto juntos','Darte la carta que te escribí','Decirte «te amo» en voz alta, frente a ti'], foot:'Faltan 8 días para empezar esta lista.'},
+   prize:['🍰','Un postre a tu elección','Premio por saberte nuestra historia de memoria.']},
+ {t:'Vale por…', ...C('🎧','Una playlist hecha solo para ti','Canciones que me recuerdan a ti, con una explicación de por qué.','t3')},
+ {t:'Rasca y gana', type:'scratch', prize:'Un día de abrazos', prize2:'ilimitados, sin horario ni descanso', after:`<p class="small">Rasca con el dedo para ver tu premio. Haz captura cuando lo descubras.</p>`},
+ {t:'Vale por…', ...C('🍿','Una noche de película','Tú eliges la película, yo llevo las palomitas y los snacks.','t1')},
+ {t:'Elige una caja', type:'boxes', key:'b1', prizes:[
+   ['🍫','Una caja de chocolates'],['🌷','Una flor de verdad'],['💌','Una carta escrita a mano']]},
  {t:'Atrapa corazones', type:'game'},
+ {t:'Vale por…', ...C('💐','Un ramo de flores de verdad','Además de las de código, que esas nunca se marchitan.','t2')},
+ {t:'Vale por…', ...C('📞','Una llamada sin límite de tiempo','Hasta que alguno de los dos se quede dormido.','t3')},
  {t:'Para un día difícil', type:'msg', html:`
-   <p class="q">Si hoy fue un mal día, o si algún día lo es, quiero que leas esto: <em>eres más fuerte de lo que crees y más querida de lo que imaginas.</em></p>
-   <p class="q">Puedes contarme lo que sea, a la hora que sea. No tienes que estar bien para hablar conmigo.</p>
-   <p class="small">Guarda esta puertita para cuando la necesites. Siempre va a estar abierta.</p>`},
- {t:'Vale por…', type:'coupon', what:'Un «nada nada» que tienes que creerme', cond:'Úsalo cuando digas «es mentiraaaa». Esta vez no se vale dudar.'},
- {t:'Nosotros', type:'msg', art:CATS, artColor:'var(--gold)', html:`
-   <p class="q">¿Te acuerdas de los gatitos bajo la luna? Así me imagino nosotros: <em>cada uno en su lado, pero mirando la misma luna.</em></p>
-   <p class="small">Esta noche, si puedes, sal a verla. Yo voy a estar viéndola también.</p>`},
- {t:'Te cuento un secreto', type:'msg', html:`
-   <p class="q">Cuando me llega un mensaje tuyo, sonrío antes de leerlo. Ya ni lo noto, <em>pasa solo.</em></p>
-   <p class="q">Y cuando nos despedimos en la noche, siempre me quedo un ratito pensando en lo que hablamos.</p>
-   <p class="small">No se lo digas a nadie… bueno, ya lo sabes tú, que es lo que importa.</p>`},
- {t:'Vale por…', type:'coupon', what:'Nuestra primera foto juntos', cond:'Válido el 18 de diciembre. Se permiten todas las fotos que quieras.'},
- {t:'Mañana', type:'msg', html:`
-   <p class="q">Mañana por fin nos vemos. Creo que voy a estar nervioso, pero va a ser de esos nervios bonitos, <em>de los que solo da algo que esperaste mucho tiempo.</em></p>
-   <p class="small">Duerme bien hoy. Mañana es nuestro día.</p>`},
+   <p class="q">Si hoy fue un mal día, o si algún día lo es, <em>eres más fuerte de lo que crees y más querida de lo que imaginas.</em></p>
+   <div class="coupon t1"><p class="ic">🫂</p><p class="vp">VALE POR</p><p class="what">Escucharte sin interrumpir, el tiempo que necesites</p><div class="line"></div><p class="cond">Válido a cualquier hora. No caduca.</p><div class="sig">Alex</div></div>`},
+ {t:'Vale por…', ...C('🤫','Un «nada nada» que tienes que creerme','Úsalo cuando digas «es mentiraaaa». Esta vez no se vale dudar.','t2')},
+ {t:'Vale por…', ...C('📸','Nuestra primera foto juntos','Y todas las que quieras después. Tú eliges cuál subimos.','t3')},
+ {t:'Mañana', type:'list', pre:`<p class="q">Mañana por fin nos vemos. <em>Estos son mis planes para ese día:</em></p>`,
+   items:['Escuchar tu risa sin una pantalla de por medio','Verte a los ojos el tiempo que quiera','Darte el abrazo más esperado de mi vida','Tomarnos nuestra primera foto juntos','Darte la carta que te escribí','Decirte «te amo» frente a ti'], foot:'Duerme bien hoy. Mañana es nuestro día.'},
  {t:'Hoy nos vemos', type:'final', html:`
    <pre class="ascii beat" style="color:var(--rose);text-align:left">${HEART}</pre>
-   <p class="q">Hoy se acaba la cuenta regresiva. Hace un año y un mes me seguiste por error, y hoy por fin <em>puedo verte a los ojos y escuchar tu risa de cerca.</em></p>
-   <p class="q">Deja el teléfono… <em>y mírame.</em></p>
-   <p class="small">Te amo, Tamara. — Alex</p>`}
+   <p class="q">Hace un año y un mes me seguiste por error, y hoy por fin <em>puedo verte a los ojos y escuchar tu risa de cerca.</em></p>
+   <div class="coupon t2"><p class="ic">♾️</p><p class="vp">VALE POR</p><p class="what">Abrazos ilimitados todo el día</p><div class="line"></div><p class="cond">Válido hoy, 18 de diciembre. Sin límite.</p><div class="sig">Alex</div></div>
+   <p class="q">Deja el teléfono… <em>y mírame.</em></p>`},
+ {t:'Vale por…', ...C('🌙','Un paseo de la mano bajo la luna','Como los gatitos, pero esta vez juntos de verdad.','t3')},
+ {t:'Vale por…', ...C('✨','Un «sí» a cualquier antojo','Lo que se te antoje: comida, un lugar, un plan. Digo que sí sin preguntar.','t1')},
+ {t:'Elige una carta', type:'boxes', key:'b2', label:'carta', prizes:[
+   ['🧸','Un peluche para que me abraces cuando no esté'],['🍕','Una noche de comida chatarra sin culpa'],['🎤','Una canción cantada por mí (aunque cante mal)']]},
+ {t:'Vale por…', ...C('👨‍🍳','Una comida cocinada por mí','O por lo menos el intento. Si sale mal, la cena la pago yo.','t2')},
+ {t:'Ruleta navideña', type:'wheel', key:'w2', prizes:[
+   ['🎁','Un regalito sorpresa'],['💆','Un masaje de 15 minutos'],['🍪','Galletas navideñas'],
+   ['🎄','Una foto navideña juntos'],['🍫','Un chocolate caliente'],['💋','Un beso en la frente']]},
+ {t:'Nochebuena', type:'msg', html:`
+   <p class="q">Esta es nuestra primera Navidad juntos. No importa dónde estemos esta noche: <em>a las 12, mi primer pensamiento va a ser para ti.</em></p>
+   <div class="coupon t3"><p class="ic">🕛</p><p class="vp">VALE POR</p><p class="what">Ser el primero en desearte feliz Navidad</p><div class="line"></div><p class="cond">Esta noche, a las 12 en punto. Ten el teléfono cerca.</p><div class="sig">Alex</div></div>`},
+ {t:'¡Feliz Navidad!', type:'xmas'}
 ];
-
+const BIG = [15, 22];
 const START = 3;                       // first door = 3 Dec 2026
 const dateOf = i => new Date(2026, 11, START + i, 0, 0, 0);
 const preview = () => location.hash === '#probar';
@@ -222,13 +257,14 @@ function render() {
   grid.innerHTML = DAYS.map((d, i) => {
     const day = START + i, open = isOpen(i);
     const today = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === day;
-    const cls = ['door', open ? '' : 'locked', today ? 'today' : '', opened[i] ? 'opened' : '', i === DAYS.length - 1 ? 'big' : ''].join(' ');
+    const cls = ['door', open ? '' : 'locked', today ? 'today' : '', opened[i] ? 'opened' : '', BIG.includes(i) ? 'big' : '', i === 22 ? 'xm' : ''].join(' ');
     return `<button class="${cls}" data-i="${i}" aria-label="Día ${day} de diciembre${open ? '' : ', cerrado'}">
-      <span class="n grad">${day}</span><span class="d">${i === DAYS.length - 1 ? 'El día que nos vemos' : day + ' ' + MONTH}</span>
+      <span class="n grad">${day}</span><span class="d">${i === 15 ? 'El día que nos vemos' : i === 22 ? 'Navidad' : day + ' ' + MONTH}</span>
       <span class="o">${opened[i] ? '♥︎ abierta' : ORN[i]}</span></button>`;
   }).join('');
-  const meet = dateOf(DAYS.length - 1), left = Math.ceil((meet - now) / 86400000);
-  document.getElementById('pLeft').innerHTML = left > 0 ? `Faltan <b>${left}</b> ${left === 1 ? 'día' : 'días'} para vernos` : '<b>¡Hoy nos vemos!</b>';
+  const dl = d => Math.ceil((d - now) / 86400000), m = dl(dateOf(15)), x = dl(dateOf(22));
+  document.getElementById('pLeft').innerHTML = m > 0 ? `Faltan <b>${m}</b> ${m === 1 ? 'día' : 'días'} para vernos`
+    : m === 0 ? '<b>¡Hoy nos vemos!</b>' : x > 0 ? `Faltan <b>${x}</b> ${x === 1 ? 'día' : 'días'} para Navidad` : '<b>¡Feliz Navidad!</b>';
   document.getElementById('pOpen').innerHTML = `<b>${Object.keys(opened).length}</b> de ${DAYS.length} sorpresas abiertas`;
 }
 
@@ -258,18 +294,93 @@ function openDay(i) {
   let html = `<p class="day">${day} DE DICIEMBRE</p><h2 id="mTitle"><span class="script grad">${d.t}</span></h2>`;
   if (d.art) html += `<pre class="ascii" style="color:${d.artColor}">${d.art}</pre><br>`;
   if (d.type === 'msg' || d.type === 'final') html += d.html;
-  if (d.type === 'coupon') html += `<div class="coupon"><p class="vp">VALE POR</p><p class="what">${d.what}</p><div class="line"></div><p class="cond">${d.cond}</p><div class="sig">Alex</div></div><p class="small">Haz captura de pantalla y guárdalo. Lo voy a cumplir.</p>`;
-  if (d.type === 'list') html += `<ul class="list">${d.items.map(x => `<li><span>♡</span>${x}</li>`).join('')}</ul><p class="small">${d.foot}</p>`;
+  if (d.type === 'coupon') html += `<div class="coupon ${d.tone || ''}"><p class="ic">${d.icon || '♥︎'}</p><p class="vp">VALE POR</p><p class="what">${d.what}</p><div class="line"></div><p class="cond">${d.cond}</p><div class="sig">Alex</div></div><p class="small">Haz captura de pantalla y guárdalo. Lo voy a cumplir.</p>`;
+  if (d.type === 'list') html += (d.pre || '') + `<ul class="list">${d.items.map(x => `<li><span>♡</span>${x}</li>`).join('')}</ul><p class="small">${d.foot}</p>`;
   if (d.type === 'scratch') html += `<div class="scr" id="scr"><div class="hid">${d.prize}</div><div class="hid2">${d.prize2}</div><canvas id="scrc"></canvas></div>${d.after}`;
   if (d.type === 'quiz') html += `<div id="quiz"></div>`;
   if (d.type === 'game') html += `<p class="small" style="margin-bottom:6px">Toca todos los corazones que puedas en 20 segundos.</p><div class="game" id="game"><div class="hud"><span>Corazones: <b id="gs">0</b></span><span>Tiempo: <b id="gt">20</b></span></div><div class="cover" id="gc"><button class="btn" id="gb">Empezar ♥︎</button></div></div><div id="gend"></div>`;
+  if (d.type === 'wheel') html += `<p class="small">Gira la ruleta una vez. Lo que salga, te lo gano… digo, te lo doy.</p><div class="wheel"><canvas id="wc"></canvas><div class="pin">▼</div></div><button class="btn" id="spin">Girar ♥︎</button><div id="wres"></div>`;
+  if (d.type === 'boxes') html += `<p class="small">Elige una ${d.label || 'caja'}. Lo que tenga adentro es tuyo.</p><div class="boxes" id="bx">${d.prizes.map((p, j) => `<button class="box" data-j="${j}"><span class="bi">${d.label === 'carta' ? '🂠' : '🎁'}</span><span class="bl">${j + 1}</span></button>`).join('')}</div><div id="bres"></div>`;
+  if (d.type === 'xmas') html += `<div class="gift" id="gift" role="button" tabindex="0" aria-label="Abrir regalo"><div class="lid"></div><div class="boxb"></div><div class="rib"></div></div><p class="small" id="gmsg">Toca el regalo para abrirlo</p><div id="xres"></div>`;
   body.innerHTML = html;
   modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false');
   body.parentElement.scrollTop = 0;
   if (d.type === 'scratch') cleanup = scratch();
   if (d.type === 'quiz') quiz(d);
   if (d.type === 'game') cleanup = game();
+  if (d.type === 'wheel') wheel(d);
+  if (d.type === 'boxes') boxes(d);
+  if (d.type === 'xmas') xmas();
   if (d.type === 'final' || d.type === 'coupon') confetti(d.type === 'final' ? 70 : 26);
+  if (d.type === 'msg' && i === 0) confetti(20);
+}
+
+
+// ---- shared coupon markup ----
+function coupon(icon, what, cond, tone) {
+  return `<div class="coupon ${tone || ''}"><p class="ic">${icon}</p><p class="vp">VALE POR</p><p class="what">${what}</p><div class="line"></div><p class="cond">${cond}</p><div class="sig">Alex</div></div><p class="small">Haz captura de pantalla y guárdalo. Lo voy a cumplir.</p>`;
+}
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('adv-' + k)); localStorage.setItem('adv-' + k, JSON.stringify(v)); } catch (e) { return null; } };
+
+// ---- prize wheel ----
+function wheel(d) {
+  const c = document.getElementById('wc'), x = c.getContext('2d'), btn = document.getElementById('spin'), res = document.getElementById('wres');
+  const N = d.prizes.length, S = 280, dpr = Math.min(devicePixelRatio || 1, 2);
+  c.width = S * dpr; c.height = S * dpr; c.style.width = S + 'px'; c.style.height = S + 'px'; x.scale(dpr, dpr);
+  const COLS = ['#ff7aa8', '#3a1430', '#f6c96b', '#2a1838', '#ffb3cb', '#1e1530'];
+  let rot = 0;
+  const draw = () => {
+    x.clearRect(0, 0, S, S); x.save(); x.translate(S / 2, S / 2); x.rotate(rot);
+    for (let k = 0; k < N; k++) {
+      const a0 = k * 2 * Math.PI / N, a1 = (k + 1) * 2 * Math.PI / N;
+      x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, S / 2 - 4, a0, a1); x.closePath(); x.fillStyle = COLS[k % COLS.length]; x.fill();
+      x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1.5; x.stroke();
+      x.save(); x.rotate((a0 + a1) / 2); x.textAlign = 'right'; x.textBaseline = 'middle'; x.font = '26px system-ui'; x.fillText(d.prizes[k][0], S / 2 - 18, 0); x.restore();
+    }
+    x.restore();
+    x.beginPath(); x.arc(S / 2, S / 2, 26, 0, 6.29); x.fillStyle = '#140a14'; x.fill(); x.strokeStyle = '#f6c96b'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#ff7aa8'; x.font = '20px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('♥︎', S / 2, S / 2 + 1);
+  };
+  const show = k => { res.innerHTML = `<p class="q" style="margin-top:14px">¡Ganaste ${d.prizes[k][1].toLowerCase()}!</p>` + coupon(d.prizes[k][0], d.prizes[k][1], 'Premio de la ruleta. Canjeable cuando tú quieras.', 't1'); };
+  const saved = store(d.key);
+  if (saved !== null && saved !== undefined) { rot = -((saved + .5) * 2 * Math.PI / N) - Math.PI / 2; draw(); btn.style.display = 'none'; show(saved); return; }
+  draw();
+  btn.onclick = () => {
+    btn.disabled = true; btn.style.opacity = .5;
+    const k = Math.random() * N | 0, target = -((k + .5) * 2 * Math.PI / N) - Math.PI / 2 + 2 * Math.PI * 6;
+    const from = rot, t0 = performance.now(), T = 4200;
+    const step = t => { const p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 4); rot = from + (target - from) * e; draw();
+      if (p < 1) requestAnimationFrame(step); else { store(d.key, k); btn.style.display = 'none'; show(k); confetti(40); } };
+    requestAnimationFrame(step);
+  };
+}
+
+// ---- pick a box / card ----
+function boxes(d) {
+  const bx = document.getElementById('bx'), res = document.getElementById('bres');
+  const reveal = (j, anim) => {
+    bx.querySelectorAll('.box').forEach((b, q) => { b.disabled = true; b.classList.add(q === j ? 'pick' : 'dim'); b.querySelector('.bi').textContent = d.prizes[q][0]; });
+    const others = d.prizes.filter((_, q) => q !== j).map(p => p[1].toLowerCase()).join(' y ');
+    res.innerHTML = coupon(d.prizes[j][0], d.prizes[j][1], 'Lo elegiste tú. Canjeable cuando quieras.', 't2') + `<p class="small">En las otras había ${others}… quizás otro día ♥︎</p>`;
+    if (anim) confetti(36);
+  };
+  const saved = store(d.key);
+  if (saved !== null && saved !== undefined) { reveal(saved, false); return; }
+  bx.querySelectorAll('.box').forEach(b => b.onclick = () => { const j = +b.dataset.j; store(d.key, j); reveal(j, true); });
+}
+
+// ---- Christmas gift ----
+function xmas() {
+  const g = document.getElementById('gift'), m = document.getElementById('gmsg'), r = document.getElementById('xres');
+  const open = () => {
+    if (g.classList.contains('open')) return;
+    g.classList.add('open'); m.textContent = ''; confetti(90);
+    setTimeout(() => { r.innerHTML = `
+      <p class="q">Feliz Navidad, Tamara. Este año el mejor regalo que recibí <em>fue conocerte.</em></p>
+      <p class="q">Y ahora te toca a ti recibir el tuyo…</p>` + coupon('🎁', 'Tu regalo de Navidad', 'Pídeselo a Alex ahora mismo. Ya lo tiene listo para ti.', 't2') +
+      `<p class="small" style="margin-top:10px">23 días, 23 sorpresas, y todavía me quedo corto. Te amo. — Alex</p>`; }, 700);
+  };
+  g.onclick = open; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
 }
 
 // ---- confetti of characters ----
@@ -312,7 +423,7 @@ function scratch() {
 function quiz(d) {
   const el = document.getElementById('quiz'); let k = 0, ok = 0;
   const show = () => {
-    if (k >= d.qs.length) { el.innerHTML = `<p class="qcount">${ok} de ${d.qs.length} correctas</p>${d.end}`; confetti(30); return; }
+    if (k >= d.qs.length) { el.innerHTML = `<p class="qcount">${ok} de ${d.qs.length} correctas</p><p class="q">${ok >= 3 ? 'Te sabes nuestra historia de memoria.' : 'Casi… pero igual ganaste.'}</p>` + coupon(d.prize[0], d.prize[1], d.prize[2], 't2'); confetti(30); return; }
     const q = d.qs[k];
     el.innerHTML = `<p class="qcount">Pregunta ${k + 1} de ${d.qs.length}</p><p class="q" style="margin-bottom:10px">${q.q}</p>` + q.a.map((a, j) => `<button class="opt" data-j="${j}">${a}</button>`).join('');
     el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -346,7 +457,7 @@ function game() {
       stop(); cover.style.display = 'flex';
       cover.innerHTML = `<p class="q" style="margin:0">¡${score} corazones!</p><button class="btn ghost" id="gb2">Otra vez</button>`;
       document.getElementById('gb2').onclick = () => { cover.innerHTML = '<button class="btn" id="gb">Empezar ♥︎</button>'; game(); document.getElementById('gb').click(); };
-      end.innerHTML = `<p class="q">Atrapaste ${score} corazones… <em>pero el mío lo tienes desde el 18 de noviembre.</em></p>`;
+      end.innerHTML = `<p class="q">Atrapaste ${score} corazones… <em>pero el mío lo tienes desde el 18 de noviembre.</em></p>` + coupon('💋', `${Math.max(score, 5)} besos`, 'Uno por cada corazón que atrapaste. Canjeables cuando nos veamos.', 't3');
       confetti(30);
     } }, 1000);
   };
