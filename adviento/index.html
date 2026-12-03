@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adviento para Tamara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap">
+<style>
+/* VOICE: tender, playful, a little gift every night
+   IDEA: an advent calendar of sealed little doors counting down to 18 December, the day they meet
+   PICTURE: a grid of glowing doors, each with a date and a tiny ASCII ornament
+   COLOUR and TYPE: night plum, petal rose, warm gold, flower blue; Great Vibes + Cormorant + Inter
+   LAYOUT: title, countdown line, 4-column grid of doors, surprise opens in a card over the page */
+:root{color-scheme:dark;--bg:#06030a;--ink:#f7edf2;--rose:#ff7aa8;--rose2:#ffb3cb;--gold:#f6c96b;--blue:#7fa8ff;--dim:#a8979f;--card:#140a14}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100svh;
+  background:
+    radial-gradient(60vmax 50vmax at 10% 5%, rgba(255,80,140,.12), transparent 60%),
+    radial-gradient(55vmax 45vmax at 95% 45%, rgba(110,140,255,.09), transparent 60%),
+    radial-gradient(60vmax 60vmax at 50% 100%, rgba(246,201,107,.08), transparent 60%),
+    var(--bg)}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 16px calc(50px + env(safe-area-inset-bottom))}
+.grad{background:linear-gradient(100deg,var(--rose2),var(--rose) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.script{font-family:'Great Vibes',cursive;font-weight:400;display:inline-block;padding:.12em .4em .22em;margin:-.12em -.4em -.22em}
+header{text-align:center}
+header .kick{font:300 13px Inter;color:var(--dim);letter-spacing:.06em;margin:0 0 6px}
+header h1{margin:0;font-size:clamp(46px,13vw,72px);line-height:1;filter:drop-shadow(0 0 18px rgba(255,122,168,.3))}
+header p.sub{margin:14px auto 0;max-width:30em;color:var(--dim);font-weight:300;font-size:15px}
+.status{margin:22px auto 26px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.pill{font-size:13px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,179,203,.18);color:var(--ink)}
+.pill b{color:var(--gold);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.door{position:relative;aspect-ratio:1;border-radius:16px;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;
+  transition:transform .25s ease, box-shadow .25s ease;-webkit-tap-highlight-color:transparent}
+.door::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,179,203,.55),rgba(255,255,255,.04) 40%,rgba(246,201,107,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.door:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.door .n{font:400 clamp(34px,10vw,48px)/1 'Great Vibes',cursive;padding:.1em .3em .15em;margin:-.1em -.3em -.15em}
+.door .d{font-size:12px;color:var(--dim);letter-spacing:.04em}
+.door .o{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.2em;color:var(--rose);opacity:.8;margin-top:4px}
+.door.locked{opacity:.55}
+.door.locked .o::before{content:"🔒︎ "}
+.door.today{box-shadow:0 0 0 2px rgba(246,201,107,.75),0 0 34px rgba(246,201,107,.35),0 12px 30px rgba(0,0,0,.4);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 2px rgba(246,201,107,.95),0 0 48px rgba(246,201,107,.5),0 12px 30px rgba(0,0,0,.4)}}
+.door.opened{background:linear-gradient(160deg,rgba(255,122,168,.22),rgba(246,201,107,.08))}
+.door.opened .o{color:var(--gold)}
+.door.big{grid-column:1/-1;aspect-ratio:auto;min-height:150px;background:linear-gradient(160deg,rgba(255,122,168,.18),rgba(127,168,255,.06))}
+.door.big .n{font-size:clamp(44px,13vw,60px)}
+.door:active{transform:scale(.96)}
+.door.shake{animation:shake .45s ease}
+@keyframes shake{25%{transform:translateX(-5px) rotate(-1deg)}50%{transform:translateX(5px) rotate(1deg)}75%{transform:translateX(-3px)}}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:30;
+  background:rgba(30,12,24,.92);border:1px solid rgba(255,179,203,.3);color:var(--ink);padding:12px 18px;border-radius:14px;font-size:14px;
+  opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;text-align:center;max-width:90vw;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--dim);font-size:13px;font-weight:300;margin-top:34px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,2,8,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.on{display:flex}
+.sheet{position:relative;width:min(520px,100%);max-height:calc(100svh - 36px);overflow:auto;border-radius:26px;padding:34px 22px 26px;text-align:center;
+  background:linear-gradient(165deg,#24101e,#120914 60%,#0c0712);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(255,122,168,.15);
+  animation:pop .5s cubic-bezier(.2,.9,.2,1.1)}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,179,203,.6),rgba(255,255,255,.04) 40%,rgba(246,201,107,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--ink);font-size:20px;cursor:pointer}
+.x:focus-visible{outline:2px solid var(--gold)}
+.sheet .day{font-size:12px;color:var(--gold);letter-spacing:.12em;margin:0}
+.sheet h2{margin:2px 0 14px;font-size:clamp(36px,10vw,50px);line-height:1.05}
+.sheet p{margin:0 auto 14px;max-width:28em}
+.sheet .q{font:italic 400 clamp(22px,5.8vw,28px)/1.35 'Cormorant Garamond',serif;color:var(--ink)}
+.sheet .q em{font-style:italic;color:var(--rose2)}
+.sheet .small{font-size:14px;color:var(--dim);font-weight:300}
+.ascii{font-family:ui-monospace,Menlo,monospace;white-space:pre;line-height:1.1;font-size:clamp(10px,3vw,13px);margin:4px auto 16px;display:inline-block;text-align:left}
+.btn{font:500 16px Inter,sans-serif;color:#2a0614;background:linear-gradient(135deg,var(--rose2),var(--rose));border:0;border-radius:999px;padding:13px 24px;min-height:48px;cursor:pointer;box-shadow:0 10px 30px rgba(255,122,168,.3)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;border:1px solid rgba(255,179,203,.25)}
+/* coupon */
+.coupon{position:relative;margin:8px auto 14px;max-width:380px;padding:22px 20px;border-radius:16px;color:#3a1426;
+  background:linear-gradient(135deg,#ffe9f1,#fff6e8);box-shadow:0 14px 40px rgba(0,0,0,.35);text-align:center}
+.coupon::before,.coupon::after{content:"";position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#1a0c18}
+.coupon::before{left:-13px}.coupon::after{right:-13px}
+.coupon .vp{font-size:12px;letter-spacing:.3em;color:#c2185b;margin:0 0 6px;font-weight:500}
+.coupon .what{font:500 clamp(24px,6.4vw,30px)/1.2 'Cormorant Garamond',serif;margin:0 0 10px}
+.coupon .line{border-top:2px dashed rgba(194,24,91,.35);margin:12px 0 10px}
+.coupon .cond{font-size:12px;color:#7a4a5e;margin:0}
+.coupon .sig{font:400 26px/1 'Great Vibes',cursive;color:#c2185b;margin-top:6px}
+/* list */
+.list{list-style:none;padding:0;margin:4px auto 16px;max-width:24em;text-align:left}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid rgba(255,179,203,.12);font-size:15px}
+.list li span{color:var(--rose);flex:none}
+/* quiz */
+.opt{display:block;width:100%;margin:8px 0;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,179,203,.25);background:rgba(255,255,255,.04);color:var(--ink);font:15px Inter;text-align:left;cursor:pointer;min-height:48px}
+.opt.ok{background:rgba(120,220,150,.16);border-color:rgba(120,220,150,.6)}
+.opt.no{background:rgba(255,90,120,.14);border-color:rgba(255,90,120,.5)}
+.opt:focus-visible{outline:2px solid var(--gold)}
+.qcount{font-size:12px;color:var(--dim);margin-bottom:8px}
+/* scratch */
+.scr{position:relative;width:min(320px,100%);aspect-ratio:1.6;margin:6px auto 16px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(135deg,#ffe9f1,#fff3df);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#3a1426;touch-action:none}
+.scr .hid{font:400 44px/1 'Great Vibes',cursive;color:#c2185b;padding:.1em .3em .2em}
+.scr .hid2{font:italic 500 18px 'Cormorant Garamond',serif;margin-top:2px}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+/* game */
+.game{position:relative;width:100%;height:330px;margin:4px 0 12px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 30%,rgba(255,122,168,.12),rgba(0,0,0,.2));border:1px solid rgba(255,179,203,.18);touch-action:manipulation}
+.game .h{position:absolute;font-size:34px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;color:var(--rose);text-shadow:0 0 12px rgba(255,122,168,.7);padding:6px}
+.game .hud{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;font-size:13px;color:var(--dim);pointer-events:none}
+.game .hud b{color:var(--gold);font-weight:500}
+.game .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:18px;background:rgba(10,4,10,.6)}
+/* confetti */
+.conf{position:fixed;top:-30px;z-index:40;pointer-events:none;font-size:18px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+.beat{animation:beat 1.3s ease-in-out infinite;display:inline-block}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
+@media (max-width:360px){.grid{gap:8px}}
+@media (prefers-reduced-motion:reduce){.door.today,.beat{animation:none}.sheet{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="petals"></canvas>
+<div class="wrap">
+  <header>
+    <p class="kick">Calendario de adviento</p>
+    <h1><span class="script grad">Para Tamara</span></h1>
+    <p class="sub">Una sorpresa cada día, desde hoy hasta el 18 de diciembre, el día en que por fin nos vemos.</p>
+  </header>
+  <div class="status">
+    <span class="pill" id="pLeft"></span>
+    <span class="pill" id="pOpen"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer>Abre una puertita cada día ♥︎<br><span style="opacity:.7">Con amor, Alex</span></footer>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="x" id="mx" aria-label="Cerrar">✕</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const HEART = ["  .:@@@:.   .:@@@:.  "," :@@@@@@@: :@@@@@@@: ",":@@@@@@@@@:@@@@@@@@@:",":@@@@@@@@@@@@@@@@@@@:"," '@@@@@@@@@@@@@@@@@' ","   '@@@@@@@@@@@@@'   ","     '@@@@@@@@@'     ","       '@@@@@'       ","         '@'         "].join("\n");
+const FLOWER = ["    .-.    ","  (  @  )  ","   '-|-'   ","  \\  |  /  ","   \\ | /   ","    \\|/    ","   ~~~~~   "].join("\n");
+const CATS = [" /\\_/\\    /\\_/\\ ","( o.o )  ( ^.^ )"," > ♥ <    > ♥ < "].join("\n");
+const ORN = ['✿','♡','✦','❀','☾','✿','♡','✦','❀','☾','✿','♡','✦','❀','☾','♥︎'];
+
+// ---- the 16 surprises (3 → 18 Dec) ----
+const DAYS = [
+ {t:'Empezamos', type:'msg', art:FLOWER, artColor:'var(--rose)', html:`
+   <p class="q">Hoy empieza la cuenta regresiva. Durante 16 días vas a encontrar aquí una sorpresa nueva, <em>hasta el día en que por fin pueda abrazarte.</em></p>
+   <p class="small">Prométeme que vas a abrir solo una por día. Las cosas bonitas se disfrutan despacio.</p>`},
+ {t:'Una razón', type:'msg', html:`
+   <p class="q">Te amo por muchas cosas, pero hoy te digo una: me encanta que contigo puedo ser yo mismo, <em>sin miedo y sin fingir nada.</em></p>
+   <p class="small">Mañana te toca otra cosa. Pero esta razón vale para todos los días.</p>`},
+ {t:'Vale por…', type:'coupon', what:'Un abrazo de 10 minutos sin soltarte', cond:'Canjeable el 18 de diciembre. No tiene fecha de vencimiento.'},
+ {t:'¿Cuánto sabes de nosotros?', type:'quiz', qs:[
+   {q:'¿Cómo empezó todo?', a:['Por un comentario', 'En una fiesta', 'En la universidad'], c:0},
+   {q:'¿Quién siguió a quién por error?', a:['Alex a Tamara', 'Tamara a Alex', 'Los dos al mismo tiempo'], c:1},
+   {q:'¿Qué día nos conocimos?', a:['18 de diciembre de 2025', '18 de noviembre de 2025', '11 de noviembre de 2025'], c:1},
+   {q:'Si Alex dice algo bonito, Tamara responde…', a:['«Es mentiraaaa»', '«Ay, gracias»', '«Ya lo sabía»'], c:0}],
+   end:`<p class="q">Te sabes nuestra historia de memoria. <em>Y yo me sé de memoria tu risa.</em></p>`},
+ {t:'Un poema', type:'msg', html:`
+   <p class="q">Me seguiste sin querer,<br>yo te seguí queriendo;<br>desde entonces cada día<br><em>te sigo, te sigo y te sigo.</em></p>
+   <p class="q">Y aunque nos separe una pantalla,<br>tu risa llega igual,<br>tus ojos me encuentran igual,<br><em>y yo te quiero igual… o más.</em></p>
+   <p class="small">Lo escribí pensando en ti. Sé que no soy poeta, pero esto es en serio.</p>`},
+ {t:'Rasca y gana', type:'scratch', prize:'Te amo', prize2:'(premio mayor, como siempre)', after:`<p class="small">Rasca con el dedo para ver tu premio.</p>`},
+ {t:'Vale por…', type:'coupon', what:'Una cita donde tú eliges todo', cond:'El lugar, la comida y el plan. Yo solo llego puntual y feliz.'},
+ {t:'Cosas que quiero hacer contigo', type:'list', items:['Escuchar tu risa en persona, sin pantalla de por medio','Verte a los ojos el tiempo que quiera','Caminar contigo de la mano','Tomarnos nuestra primera foto juntos','Darte la carta que te escribí','Decirte «te amo» en voz alta, frente a ti'], foot:'Faltan 8 días para empezar esta lista.'},
+ {t:'Atrapa corazones', type:'game'},
+ {t:'Para un día difícil', type:'msg', html:`
+   <p class="q">Si hoy fue un mal día, o si algún día lo es, quiero que leas esto: <em>eres más fuerte de lo que crees y más querida de lo que imaginas.</em></p>
+   <p class="q">Puedes contarme lo que sea, a la hora que sea. No tienes que estar bien para hablar conmigo.</p>
+   <p class="small">Guarda esta puertita para cuando la necesites. Siempre va a estar abierta.</p>`},
+ {t:'Vale por…', type:'coupon', what:'Un «nada nada» que tienes que creerme', cond:'Úsalo cuando digas «es mentiraaaa». Esta vez no se vale dudar.'},
+ {t:'Nosotros', type:'msg', art:CATS, artColor:'var(--gold)', html:`
+   <p class="q">¿Te acuerdas de los gatitos bajo la luna? Así me imagino nosotros: <em>cada uno en su lado, pero mirando la misma luna.</em></p>
+   <p class="small">Esta noche, si puedes, sal a verla. Yo voy a estar viéndola también.</p>`},
+ {t:'Te cuento un secreto', type:'msg', html:`
+   <p class="q">Cuando me llega un mensaje tuyo, sonrío antes de leerlo. Ya ni lo noto, <em>pasa solo.</em></p>
+   <p class="q">Y cuando nos despedimos en la noche, siempre me quedo un ratito pensando en lo que hablamos.</p>
+   <p class="small">No se lo digas a nadie… bueno, ya lo sabes tú, que es lo que importa.</p>`},
+ {t:'Vale por…', type:'coupon', what:'Nuestra primera foto juntos', cond:'Válido el 18 de diciembre. Se permiten todas las fotos que quieras.'},
+ {t:'Mañana', type:'msg', html:`
+   <p class="q">Mañana por fin nos vemos. Creo que voy a estar nervioso, pero va a ser de esos nervios bonitos, <em>de los que solo da algo que esperaste mucho tiempo.</em></p>
+   <p class="small">Duerme bien hoy. Mañana es nuestro día.</p>`},
+ {t:'Hoy nos vemos', type:'final', html:`
+   <pre class="ascii beat" style="color:var(--rose);text-align:left">${HEART}</pre>
+   <p class="q">Hoy se acaba la cuenta regresiva. Hace un año y un mes me seguiste por error, y hoy por fin <em>puedo verte a los ojos y escuchar tu risa de cerca.</em></p>
+   <p class="q">Deja el teléfono… <em>y mírame.</em></p>
+   <p class="small">Te amo, Tamara. — Alex</p>`}
+];
+
+const START = 3;                       // first door = 3 Dec 2026
+const dateOf = i => new Date(2026, 11, START + i, 0, 0, 0);
+const preview = () => location.hash === '#probar';
+const isOpen = i => preview() || Date.now() >= dateOf(i).getTime();
+const MONTH = 'dic';
+
+let opened = {};
+try { opened = JSON.parse(localStorage.getItem('adv-tamara') || '{}') || {}; } catch (e) { opened = {}; }
+const save = () => { try { localStorage.setItem('adv-tamara', JSON.stringify(opened)); } catch (e) {} };
+
+const grid = document.getElementById('grid');
+const toast = document.getElementById('toast');
+let tt;
+const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2400); };
+
+function render() {
+  const now = new Date();
+  grid.innerHTML = DAYS.map((d, i) => {
+    const day = START + i, open = isOpen(i);
+    const today = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === day;
+    const cls = ['door', open ? '' : 'locked', today ? 'today' : '', opened[i] ? 'opened' : '', i === DAYS.length - 1 ? 'big' : ''].join(' ');
+    return `<button class="${cls}" data-i="${i}" aria-label="Día ${day} de diciembre${open ? '' : ', cerrado'}">
+      <span class="n grad">${day}</span><span class="d">${i === DAYS.length - 1 ? 'El día que nos vemos' : day + ' ' + MONTH}</span>
+      <span class="o">${opened[i] ? '♥︎ abierta' : ORN[i]}</span></button>`;
+  }).join('');
+  const meet = dateOf(DAYS.length - 1), left = Math.ceil((meet - now) / 86400000);
+  document.getElementById('pLeft').innerHTML = left > 0 ? `Faltan <b>${left}</b> ${left === 1 ? 'día' : 'días'} para vernos` : '<b>¡Hoy nos vemos!</b>';
+  document.getElementById('pOpen').innerHTML = `<b>${Object.keys(opened).length}</b> de ${DAYS.length} sorpresas abiertas`;
+}
+
+grid.addEventListener('click', e => {
+  const b = e.target.closest('.door'); if (!b) return;
+  const i = +b.dataset.i;
+  if (!isOpen(i)) {
+    b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+    const n = Math.ceil((dateOf(i) - Date.now()) / 86400000);
+    say(n <= 1 ? 'Esta se abre mañana ♥︎' : `Paciencia… esta se abre en ${n} días ♥︎`);
+    return;
+  }
+  openDay(i);
+});
+
+// ---- modal ----
+const modal = document.getElementById('modal'), body = document.getElementById('mBody');
+let cleanup = null;
+function close() { modal.classList.remove('on'); modal.setAttribute('aria-hidden', 'true'); if (cleanup) { cleanup(); cleanup = null; } body.innerHTML = ''; }
+document.getElementById('mx').onclick = close;
+modal.addEventListener('click', e => { if (e.target === modal) close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('on')) close(); });
+
+function openDay(i) {
+  const d = DAYS[i], day = START + i;
+  opened[i] = 1; save(); render();
+  let html = `<p class="day">${day} DE DICIEMBRE</p><h2 id="mTitle"><span class="script grad">${d.t}</span></h2>`;
+  if (d.art) html += `<pre class="ascii" style="color:${d.artColor}">${d.art}</pre><br>`;
+  if (d.type === 'msg' || d.type === 'final') html += d.html;
+  if (d.type === 'coupon') html += `<div class="coupon"><p class="vp">VALE POR</p><p class="what">${d.what}</p><div class="line"></div><p class="cond">${d.cond}</p><div class="sig">Alex</div></div><p class="small">Haz captura de pantalla y guárdalo. Lo voy a cumplir.</p>`;
+  if (d.type === 'list') html += `<ul class="list">${d.items.map(x => `<li><span>♡</span>${x}</li>`).join('')}</ul><p class="small">${d.foot}</p>`;
+  if (d.type === 'scratch') html += `<div class="scr" id="scr"><div class="hid">${d.prize}</div><div class="hid2">${d.prize2}</div><canvas id="scrc"></canvas></div>${d.after}`;
+  if (d.type === 'quiz') html += `<div id="quiz"></div>`;
+  if (d.type === 'game') html += `<p class="small" style="margin-bottom:6px">Toca todos los corazones que puedas en 20 segundos.</p><div class="game" id="game"><div class="hud"><span>Corazones: <b id="gs">0</b></span><span>Tiempo: <b id="gt">20</b></span></div><div class="cover" id="gc"><button class="btn" id="gb">Empezar ♥︎</button></div></div><div id="gend"></div>`;
+  body.innerHTML = html;
+  modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false');
+  body.parentElement.scrollTop = 0;
+  if (d.type === 'scratch') cleanup = scratch();
+  if (d.type === 'quiz') quiz(d);
+  if (d.type === 'game') cleanup = game();
+  if (d.type === 'final' || d.type === 'coupon') confetti(d.type === 'final' ? 70 : 26);
+}
+
+// ---- confetti of characters ----
+function confetti(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const G = ['♥︎','✿','❀','*','✦','♡'], C = ['#ff7aa8','#ffb3cb','#f6c96b','#7fa8ff','#c9a4ff'];
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement('span'); s.className = 'conf';
+    s.textContent = G[k % G.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.color = C[k % C.length];
+    s.style.fontSize = (12 + Math.random() * 18) + 'px'; s.style.animationDuration = (2.4 + Math.random() * 2.6) + 's'; s.style.animationDelay = (Math.random() * .8) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 6000);
+  }
+}
+
+// ---- scratch card ----
+function scratch() {
+  const box = document.getElementById('scr'), c = document.getElementById('scrc'), x = c.getContext('2d');
+  const dpr = Math.min(devicePixelRatio || 1, 2), r = box.getBoundingClientRect();
+  c.width = r.width * dpr; c.height = r.height * dpr; x.scale(dpr, dpr);
+  const g = x.createLinearGradient(0, 0, r.width, r.height); g.addColorStop(0, '#c9a24e'); g.addColorStop(.5, '#f6d78b'); g.addColorStop(1, '#b8893a');
+  x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+  x.fillStyle = 'rgba(80,40,10,.55)'; x.font = '500 15px Inter, sans-serif'; x.textAlign = 'center'; x.fillText('✦ Rasca aquí ✦', r.width / 2, r.height / 2 + 5);
+  x.globalCompositeOperation = 'destination-out';
+  let down = false, done = false;
+  const pt = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const dig = e => { if (!down || done) return; const [px, py] = pt(e); x.beginPath(); x.arc(px, py, 22, 0, 6.29); x.fill(); };
+  const check = () => {
+    if (done) return;
+    const d = x.getImageData(0, 0, c.width, c.height).data; let clear = 0;
+    for (let k = 3; k < d.length; k += 64) if (d[k] === 0) clear++;
+    if (clear / (d.length / 64) > .5) { done = true; c.style.transition = 'opacity .6s'; c.style.opacity = '0'; confetti(40); }
+  };
+  c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); dig(e); };
+  c.onpointermove = dig;
+  c.onpointerup = c.onpointercancel = () => { down = false; check(); };
+  return () => {};
+}
+
+// ---- quiz ----
+function quiz(d) {
+  const el = document.getElementById('quiz'); let k = 0, ok = 0;
+  const show = () => {
+    if (k >= d.qs.length) { el.innerHTML = `<p class="qcount">${ok} de ${d.qs.length} correctas</p>${d.end}`; confetti(30); return; }
+    const q = d.qs[k];
+    el.innerHTML = `<p class="qcount">Pregunta ${k + 1} de ${d.qs.length}</p><p class="q" style="margin-bottom:10px">${q.q}</p>` + q.a.map((a, j) => `<button class="opt" data-j="${j}">${a}</button>`).join('');
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const j = +b.dataset.j; el.querySelectorAll('.opt').forEach(o => o.disabled = true);
+      el.querySelectorAll('.opt')[q.c].classList.add('ok');
+      if (j === q.c) ok++; else b.classList.add('no');
+      setTimeout(() => { k++; show(); }, 1100);
+    });
+  };
+  show();
+}
+
+// ---- hearts game ----
+function game() {
+  const g = document.getElementById('game'), cover = document.getElementById('gc'), sEl = document.getElementById('gs'), tEl = document.getElementById('gt'), end = document.getElementById('gend');
+  let score = 0, left = 20, spawn = null, timer = null;
+  const H = ['♥︎', '♥︎', '♥︎', '❤︎', '♡'];
+  const stop = () => { clearInterval(spawn); clearInterval(timer); g.querySelectorAll('.h').forEach(h => h.remove()); };
+  const one = () => {
+    const h = document.createElement('span'); h.className = 'h'; h.textContent = H[Math.random() * H.length | 0];
+    const W = g.clientWidth - 50, Hh = g.clientHeight - 80;
+    h.style.left = (Math.random() * W) + 'px'; h.style.top = (40 + Math.random() * Hh) + 'px';
+    h.style.color = Math.random() < .25 ? 'var(--gold)' : 'var(--rose)';
+    h.onpointerdown = e => { e.preventDefault(); score++; sEl.textContent = score; h.remove(); };
+    g.appendChild(h); setTimeout(() => h.remove(), 1100);
+  };
+  document.getElementById('gb').onclick = () => {
+    cover.style.display = 'none'; end.innerHTML = ''; score = 0; left = 20; sEl.textContent = 0; tEl.textContent = 20;
+    spawn = setInterval(one, 430); one();
+    timer = setInterval(() => { left--; tEl.textContent = left; if (left <= 0) {
+      stop(); cover.style.display = 'flex';
+      cover.innerHTML = `<p class="q" style="margin:0">¡${score} corazones!</p><button class="btn ghost" id="gb2">Otra vez</button>`;
+      document.getElementById('gb2').onclick = () => { cover.innerHTML = '<button class="btn" id="gb">Empezar ♥︎</button>'; game(); document.getElementById('gb').click(); };
+      end.innerHTML = `<p class="q">Atrapaste ${score} corazones… <em>pero el mío lo tienes desde el 18 de noviembre.</em></p>`;
+      confetti(30);
+    } }, 1000);
+  };
+  return stop;
+}
+
+// ---- falling petals + stars background ----
+const pc = document.getElementById('petals'), px = pc.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GL = ['✿', '❀', '*', '·', '♡', '+', '✿'], COL = ['#ff7aa8', '#ffb3cb', '#f6c96b', '#7fa8ff', '#c9a4ff'];
+let PW, PH, petals = [];
+const stars = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random(), r: .4 + Math.random() * 1.1, sp: .6 + Math.random() * 1.8, ph: Math.random() * 6.28 }));
+const mk = y => ({ x: Math.random() * PW, y: y ?? -20, s: 10 + Math.random() * 12, vy: 10 + Math.random() * 22, sw: Math.random() * 6.28, sa: 10 + Math.random() * 26, r: Math.random() * 6.28, vr: (Math.random() - .5), g: GL[Math.random() * GL.length | 0], c: COL[Math.random() * COL.length | 0], a: .2 + Math.random() * .35 });
+const psize = () => { const pd = Math.min(devicePixelRatio || 1, 2); PW = innerWidth; PH = innerHeight; pc.width = PW * pd; pc.height = PH * pd; px.setTransform(pd, 0, 0, pd, 0, 0);
+  const n = Math.round(Math.min(34, PW * PH / 16000)); while (petals.length < n) petals.push(mk(Math.random() * PH)); petals.length = n; };
+psize(); addEventListener('resize', psize);
+let lt = performance.now();
+const loop = t => {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (t - lt) / 1000); lt = t;
+  px.clearRect(0, 0, PW, PH);
+  for (const s of stars) { px.globalAlpha = reduce ? .4 : .15 + .5 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph)); px.fillStyle = '#fff2e8'; px.beginPath(); px.arc(s.x * PW, s.y * PH, s.r, 0, 6.29); px.fill(); }
+  for (const p of petals) {
+    if (!reduce) { p.y += p.vy * dt; p.sw += dt * .9; p.r += p.vr * dt; }
+    if (p.y > PH + 30) Object.assign(p, mk());
+    px.save(); px.translate(p.x + Math.sin(p.sw) * p.sa, p.y); px.rotate(p.r); px.globalAlpha = p.a; px.fillStyle = p.c;
+    px.font = `${p.s}px ui-monospace, Menlo, monospace`; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText(p.g, 0, 0); px.restore();
+  }
+};
+requestAnimationFrame(loop);
+
+render();
+setInterval(render, 60000);
+addEventListener('hashchange', render);
+}
+</script>
+</body>
+</html>
